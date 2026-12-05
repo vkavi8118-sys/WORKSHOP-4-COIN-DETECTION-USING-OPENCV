@@ -38,44 +38,83 @@ Start
 End
 
 ### Program:
-```
+```python
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 import os
-image_path = "coin.jpg" 
+
+image_path = "coin.jpeg"
+
 # Load image
 image = cv2.imread(image_path)
+
 if image is None:
     raise FileNotFoundError(f"Image not found at {image_path}")
+
+# Convert image to grayscale
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+# Apply Gaussian Blur
 blurred = cv2.GaussianBlur(gray, (11, 11), 0)
+
+# Edge Detection using Canny
 edges = cv2.Canny(blurred, 30, 150)
-contours, _ = cv2.findContours(edges.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+# Find contours
+contours, _ = cv2.findContours(
+    edges.copy(),
+    cv2.RETR_EXTERNAL,
+    cv2.CHAIN_APPROX_SIMPLE
+)
+
+# Copy image for output
 output = image.copy()
 
 coin_count = 0
+
 for contour in contours:
+
     # Filter out small contours (noise)
     area = cv2.contourArea(contour)
+
     if area < 300:
         continue
 
     # Draw contour
     ((x, y), radius) = cv2.minEnclosingCircle(contour)
+
     if radius > 15:
         coin_count += 1
-        cv2.circle(output, (int(x), int(y)), int(radius), (0, 255, 0), 2)
-        cv2.putText(output, f"{coin_count}", (int(x - 10), int(y + 10)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+
+        cv2.circle(
+            output,
+            (int(x), int(y)),
+            int(radius),
+            (0, 255, 0),
+            2
+        )
+
+        cv2.putText(
+            output,
+            f"{coin_count}",
+            (int(x - 10), int(y + 10)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            (0, 0, 255),
+            2
+        )
 
 print(f"Total coins detected: {coin_count}")
-Total coins detected: 1
+
+# Display original and detected images
 plt.figure(figsize=(12, 6))
+
 plt.subplot(1, 2, 1)
 plt.title("Original Image")
 plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 plt.axis("off")
+
 plt.subplot(1, 2, 2)
 plt.title(f"Detected Coins: {coin_count}")
 plt.imshow(cv2.cvtColor(output, cv2.COLOR_BGR2RGB))
@@ -83,6 +122,7 @@ plt.axis("off")
 
 plt.show()
 
+# Display all processing stages
 fig, axs = plt.subplots(1, 5, figsize=(20, 6))
 
 axs[0].imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
@@ -108,11 +148,12 @@ axs[4].axis("off")
 plt.tight_layout()
 plt.show()
 
-
 ```
 
 # Output
 
+<img width="1418" height="531" alt="Screenshot 2026-12-05 135926" src="https://github.com/user-attachments/assets/21e3bff3-b327-4c85-9099-d192dc5bab35" />
+<img width="1635" height="266" alt="Screenshot 2026-12-05 135946" src="https://github.com/user-attachments/assets/07de8fcb-8eb4-4244-a055-dd9ad17a9d9e" />
 
 
 
